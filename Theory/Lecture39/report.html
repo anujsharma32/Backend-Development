@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theory Experiment 15: Dockerizing Backend Microservices (Express.js &amp; FastAPI) | Backend Development</title>
+    <style>
+        :root {
+            --bg: #f5f5f3;
+            --card-bg: #ffffff;
+            --text-main: #111111;
+            --text-muted: #444444;
+            --text-subtle: #777777;
+            --border: #d8d8d4;
+            --accent: #2563eb;
+            --accent-soft: #eef2ff;
+            --code-bg: #1e1e24;
+            --code-text: #f4f4f5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.65;
+            padding-bottom: 60px;
+        }
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(245, 245, 243, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-container {
+            width: min(1000px, 92%);
+            margin: auto;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand { font-size: 18px; font-weight: 800; color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 6px; }
+        .brand span { color: var(--accent); }
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s ease;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text-main);
+        }
+        .btn:hover { background: #111111; color: #ffffff; border-color: #111111; }
+        .btn-primary { background: #111111; color: #ffffff; border-color: #111111; }
+        .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+        .doc-wrapper { width: min(1000px, 92%); margin: 30px auto auto auto; }
+        .breadcrumbs { font-size: 13px; color: var(--text-subtle); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .breadcrumbs a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .breadcrumbs a:hover { text-decoration: underline; }
+        .report-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 48px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        @media (max-width: 650px) { .report-card { padding: 24px; } }
+        .meta-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            padding: 20px;
+            background: var(--accent-soft);
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            margin-bottom: 35px;
+        }
+        .meta-item span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--accent); margin-bottom: 2px; text-transform: uppercase; }
+        .meta-item strong { font-size: 13px; color: var(--text-main); }
+        .report-card h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.25; letter-spacing: -1px; margin-bottom: 20px; color: var(--text-main); }
+        .report-card h2 { font-size: 21px; letter-spacing: -0.5px; margin-top: 36px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); color: var(--text-main); }
+        .report-card h3 { font-size: 17px; margin-top: 24px; margin-bottom: 10px; color: var(--text-main); }
+        .report-card p { margin-bottom: 16px; color: var(--text-muted); font-size: 15px; }
+        .report-card ul, .report-card ol { margin-left: 24px; margin-bottom: 18px; color: var(--text-muted); font-size: 15px; }
+        .report-card li { margin-bottom: 6px; }
+        .report-card strong { color: var(--text-main); }
+        .report-card table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+        .report-card th, .report-card td { padding: 10px 14px; border: 1px solid var(--border); text-align: left; }
+        .report-card th { background: #f8f8f6; font-weight: 700; color: var(--text-main); }
+        .report-card tr:nth-child(even) { background: #fafaf8; }
+        .report-card pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 18px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.55;
+            margin: 16px 0;
+        }
+        .report-card code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+        .report-card p code, .report-card li code, .report-card td code {
+            background: #e9e9e6;
+            color: #b91c1c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .report-footer {
+            margin-top: 50px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .report-footer p { font-size: 12px; color: var(--text-subtle); margin: 0; }
+        @media print {
+            .top-nav, .breadcrumbs, .report-footer .btn { display: none !important; }
+            body { background: #ffffff; padding: 0; }
+            .doc-wrapper { width: 100%; margin: 0; }
+            .report-card { border: none; box-shadow: none; padding: 0; }
+            .report-card pre { background: #f4f4f5; color: #111111; border: 1px solid #cccccc; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../../index.html" class="brand">
+                AS<span>.</span> Backend
+            </a>
+            <div class="nav-actions">
+                <a href="../../index.html" class="btn">← Back to Coursework</a>
+                <button onclick="window.print()" class="btn">🖨️ Print Report</button>
+                <a href="https://github.com/anujsharma32/Backend-Development/blob/main/Theory/Lecture39/report.md" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    View on GitHub ↗
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="doc-wrapper">
+        <nav class="breadcrumbs">
+            <a href="../../index.html">Home</a>
+            <span>/</span>
+            <span>Theory &amp; Projects</span>
+            <span>/</span>
+            <span>Lecture 39 Report</span>
+        </nav>
+
+        <article class="report-card">
+            <div class="meta-banner">
+                <div class="meta-item">
+                    <span>Student Name</span>
+                    <strong>Anuj Sharma</strong>
+                </div>
+                <div class="meta-item">
+                    <span>SAP ID</span>
+                    <strong>590018258</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Course</span>
+                    <strong>Backend Development</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Institution</span>
+                    <strong>UPES Dehradun</strong>
+                </div>
+            </div>
+
+            <h1>Theory Experiment 15: Dockerizing Backend Microservices (Express.js &amp; FastAPI)</h1>
+
+            <h2>1. Aim</h2>
+            <p>To design and write production-oriented <code>Dockerfile</code> configurations for two backend microservices — a Node.js <strong>Express.js</strong> service and a Python <strong>FastAPI</strong> service — implementing an identical Student REST API contract.</p>
+
+            <h2>2. Objectives</h2>
+            <ul>
+                <li>To write an Alpine-based <code>Dockerfile</code> (<code>node:22-alpine</code>) for an Express.js REST API (<code>express-app</code>).</li>
+                <li>To write a slim Python <code>Dockerfile</code> (<code>python:3.12-slim</code>) for a FastAPI + Uvicorn REST API (<code>fastapi-app</code>).</li>
+                <li>To optimize Docker layer caching by copying dependency manifests (<code>package*.json</code>, <code>requirements.txt</code>) before application source files.</li>
+                <li>To expose an identical JSON API contract (<code>/</code>, <code>/health</code>, <code>/students</code>) across both containers.</li>
+            </ul>
+
+            <h2>3. Requirements</h2>
+            <ul>
+                <li><strong>Node.js Service (<code>express-app</code>)</strong>: Node.js 22 (<code>node:22-alpine</code>), Express (<code>^4.21.2</code>)</li>
+                <li><strong>Python Service (<code>fastapi-app</code>)</strong>: Python 3.12 (<code>python:3.12-slim</code>), <code>fastapi</code>, <code>uvicorn</code></li>
+                <li><strong>Container Engine</strong>: Docker CLI / Docker Desktop</li>
+            </ul>
+
+            <h2>4. Theory</h2>
+            <ol>
+                <li><strong>Lightweight Base Images</strong>: <code>node:22-alpine</code> uses Alpine Linux for minimal footprint, while <code>python:3.12-slim</code> omits extra OS tools while keeping Debian compatibility.</li>
+                <li><strong>Layer Caching</strong>: Installing dependencies before copying <code>server.js</code> or <code>main.py</code> ensures Docker caches package installation across code-only edits.</li>
+                <li><strong>Production Flags &amp; Binding</strong>: <code>npm install --omit=dev</code> and <code>pip install --no-cache-dir</code> minimize image size, while binding to <code>0.0.0.0</code> exposes ports <code>3000</code> and <code>8000</code> to the host.</li>
+            </ol>
+
+            <h2>5. Implementation</h2>
+
+            <h3>A. Express.js Microservice (<code>express-app/Dockerfile</code>)</h3>
+<pre><code>FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install --omit=dev
+COPY server.js .
+EXPOSE 3000
+CMD ["npm", "start"]</code></pre>
+
+            <h3>B. FastAPI Microservice (<code>fastapi-app/Dockerfile</code>)</h3>
+<pre><code>FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY main.py .
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+
+            <h3>Shared Endpoint Contract</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Endpoint</th>
+                        <th>Express (<code>:3000</code>)</th>
+                        <th>FastAPI (<code>:8000</code>)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>GET /</code></td>
+                        <td><code>{"application":"Student API","framework":"Express","status":"running"}</code></td>
+                        <td><code>{"application":"Student API","framework":"FastAPI","status":"running"}</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /health</code></td>
+                        <td><code>{"status":"healthy"}</code></td>
+                        <td><code>{"status":"healthy"}</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>GET /students</code></td>
+                        <td><code>[{"id":1,"name":"Aarav","course":"CSE"}, ...]</code></td>
+                        <td><code>[{"id":1,"name":"Aarav","course":"CSE"}, ...]</code></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>6. Procedure</h2>
+<pre><code># Build &amp; run Express microservice
+cd Theory/Lecture39/express-app
+docker build -t student-api-express .
+docker run -d -p 3000:3000 --name express-student-api student-api-express
+
+# Build &amp; run FastAPI microservice
+cd ../fastapi-app
+docker build -t student-api-fastapi .
+docker run -d -p 8000:8000 --name fastapi-student-api student-api-fastapi</code></pre>
+
+            <h2>7. Expected Results</h2>
+            <p>Querying <code>http://localhost:3000/students</code> and <code>http://localhost:8000/students</code> returns the identical JSON array of students (Aarav and Diya), while <code>/health</code> returns <code>{"status": "healthy"}</code> on both services.</p>
+
+            <h2>8. Learning Outcomes</h2>
+            <ul>
+                <li>Authored layered, cache-friendly <code>Dockerfile</code> definitions for Node.js and Python services.</li>
+                <li>Applied image-size optimization practices (<code>alpine</code>, <code>slim</code>, <code>--omit=dev</code>, <code>--no-cache-dir</code>).</li>
+                <li>Containerized two distinct backend stacks behind a uniform REST API contract.</li>
+            </ul>
+
+            <h2>9. Conclusion</h2>
+            <p>Theory Experiment 15 demonstrates how declarative Dockerfiles standardize the packaging and runtime execution of heterogeneous Express.js and FastAPI backend services.</p>
+
+            <h2>10. Viva Questions</h2>
+            <p><strong>Q1: Why copy <code>package*.json</code> or <code>requirements.txt</code> before the source code?</strong><br>
+            <strong>Ans:</strong> So Docker can reuse the cached dependency installation layer whenever only <code>server.js</code> or <code>main.py</code> changes.</p>
+            <p><strong>Q2: What do <code>--omit=dev</code> and <code>--no-cache-dir</code> achieve?</strong><br>
+            <strong>Ans:</strong> They exclude development dependencies and package download caches, keeping production images small.</p>
+            <p><strong>Q3: Why does Uvicorn use <code>--host 0.0.0.0</code> inside Docker?</strong><br>
+            <strong>Ans:</strong> Binding to <code>0.0.0.0</code> listens on all container interfaces instead of loopback-only <code>127.0.0.1</code>, enabling host port mapping.</p>
+
+            <footer class="report-footer">
+                <p>Backend Development Coursework • B.Tech CSE • UPES Dehradun</p>
+                <a href="../../index.html" class="btn">← Back to Overview</a>
+            </footer>
+        </article>
+    </main>
+
+</body>
+</html>

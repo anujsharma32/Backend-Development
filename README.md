@@ -56,6 +56,10 @@
 | **09** | **Lecture 26** | Django Web API services, URL routing, JsonResponse views, migrations, and testing | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/Lecture26/report.html) | [report.md](Theory/Lecture26/report.md) | [Project](Theory/Lecture26/) |
 | **10** | **Assignment 1** | Client-side interactive Notes App with LocalStorage and JSON import/export | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/Assignment-1/report.html) | [report.md](Theory/Assignment-1/report.md) | [Live Output](https://anujsharma32.github.io/Backend-Development/Theory/Assignment-1/) |
 | **11** | **Assignment 2** | PostgreSQL as SQL + NoSQL using JSONB data types, GIN indexing, and MongoDB comparison | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/590018258_assignment2.html) | [assignment2.md](Theory/590018258_assignment2.md) | [Screenshots](Theory/Assignment2-Screenshots/) |
+| **12** | **Lecture 29** | Automated Django API & model testing, HTTP request mocking, and logging/debugging | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/lecture29/report.html) | [report.md](Theory/lecture29/report.md) | [Project](Theory/lecture29/) |
+| **13** | **Express Docker Practical** | Containerizing an Express.js v5 server on Ubuntu 24.04 and committing custom Docker images | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/Express-project/report.html) | [report.md](Theory/Express-project/report.md) | [Project](Theory/Express-project/) |
+| **14** | **Lecture 37** | Deployment environments (Local, Staging, Production, Cloud, VPS) and release workflow | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/Lecture37/report.html) | [report.md](Theory/Lecture37/report.md) | [Live Output](https://anujsharma32.github.io/Backend-Development/Theory/Lecture37/) |
+| **15** | **Lecture 39** | Dockerizing Express.js (`node:22-alpine`) and FastAPI (`python:3.12-slim`) Student APIs | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/Lecture39/report.html) | [report.md](Theory/Lecture39/report.md) | [Project](Theory/Lecture39/) |
 
 ---
 
@@ -65,4 +69,4 @@
 - **Node.js Ecosystem**: Node.js, Express.js, express-session, Mongoose, MongoDB Native Driver
 - **Python Ecosystem**: Python 3, FastAPI, Pydantic, Flask, Django, SQLAlchemy, Uvicorn
 - **Databases**: MongoDB, PostgreSQL, SQLite3
-- **Development & Tools**: Visual Studio Code, Git, GitHub Pages, Postman, Terminal / Bash
+- **Containers & Development Tools**: Docker, Visual Studio Code, Git, GitHub Pages, Postman, Terminal / Bash

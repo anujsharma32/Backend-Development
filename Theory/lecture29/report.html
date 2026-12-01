@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theory Experiment 12: Testing and Debugging Django Applications | Backend Development</title>
+    <style>
+        :root {
+            --bg: #f5f5f3;
+            --card-bg: #ffffff;
+            --text-main: #111111;
+            --text-muted: #444444;
+            --text-subtle: #777777;
+            --border: #d8d8d4;
+            --accent: #2563eb;
+            --accent-soft: #eef2ff;
+            --code-bg: #1e1e24;
+            --code-text: #f4f4f5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.65;
+            padding-bottom: 60px;
+        }
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(245, 245, 243, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-container {
+            width: min(1000px, 92%);
+            margin: auto;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .brand span { color: var(--accent); }
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s ease;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text-main);
+        }
+        .btn:hover { background: #111111; color: #ffffff; border-color: #111111; }
+        .btn-primary { background: #111111; color: #ffffff; border-color: #111111; }
+        .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+        .doc-wrapper { width: min(1000px, 92%); margin: 30px auto auto auto; }
+        .breadcrumbs {
+            font-size: 13px;
+            color: var(--text-subtle);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .breadcrumbs a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .breadcrumbs a:hover { text-decoration: underline; }
+        .report-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 48px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        @media (max-width: 650px) { .report-card { padding: 24px; } }
+        .meta-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            padding: 20px;
+            background: var(--accent-soft);
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            margin-bottom: 35px;
+        }
+        .meta-item span {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+        .meta-item strong { font-size: 13px; color: var(--text-main); }
+        .report-card h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.25; letter-spacing: -1px; margin-bottom: 20px; color: var(--text-main); }
+        .report-card h2 { font-size: 21px; letter-spacing: -0.5px; margin-top: 36px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); color: var(--text-main); }
+        .report-card h3 { font-size: 17px; margin-top: 24px; margin-bottom: 10px; color: var(--text-main); }
+        .report-card p { margin-bottom: 16px; color: var(--text-muted); font-size: 15px; }
+        .report-card ul, .report-card ol { margin-left: 24px; margin-bottom: 18px; color: var(--text-muted); font-size: 15px; }
+        .report-card li { margin-bottom: 6px; }
+        .report-card strong { color: var(--text-main); }
+        .report-card table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+        .report-card th, .report-card td { padding: 10px 14px; border: 1px solid var(--border); text-align: left; }
+        .report-card th { background: #f8f8f6; font-weight: 700; color: var(--text-main); }
+        .report-card tr:nth-child(even) { background: #fafaf8; }
+        .report-card pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 18px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.55;
+            margin: 16px 0;
+        }
+        .report-card code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+        .report-card p code, .report-card li code, .report-card td code {
+            background: #e9e9e6;
+            color: #b91c1c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .report-footer {
+            margin-top: 50px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .report-footer p { font-size: 12px; color: var(--text-subtle); margin: 0; }
+        @media print {
+            .top-nav, .breadcrumbs, .report-footer .btn { display: none !important; }
+            body { background: #ffffff; padding: 0; }
+            .doc-wrapper { width: 100%; margin: 0; }
+            .report-card { border: none; box-shadow: none; padding: 0; }
+            .report-card pre { background: #f4f4f5; color: #111111; border: 1px solid #cccccc; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../../index.html" class="brand">
+                AS<span>.</span> Backend
+            </a>
+            <div class="nav-actions">
+                <a href="../../index.html" class="btn">← Back to Coursework</a>
+                <button onclick="window.print()" class="btn">🖨️ Print Report</button>
+                <a href="https://github.com/anujsharma32/Backend-Development/blob/main/Theory/lecture29/report.md" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    View on GitHub ↗
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="doc-wrapper">
+        <nav class="breadcrumbs">
+            <a href="../../index.html">Home</a>
+            <span>/</span>
+            <span>Theory &amp; Projects</span>
+            <span>/</span>
+            <span>Lecture 29 Report</span>
+        </nav>
+
+        <article class="report-card">
+            <div class="meta-banner">
+                <div class="meta-item">
+                    <span>Student Name</span>
+                    <strong>Anuj Sharma</strong>
+                </div>
+                <div class="meta-item">
+                    <span>SAP ID</span>
+                    <strong>590018258</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Course</span>
+                    <strong>Backend Development</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Institution</span>
+                    <strong>UPES Dehradun</strong>
+                </div>
+            </div>
+
+            <h1>Theory Experiment 12: Testing and Debugging Django Applications</h1>
+
+            <h2>1. Aim</h2>
+            <p>To study and implement automated unit testing, API integration testing, HTTP mocking, and structured logging/debugging workflows in a Django web application (<code>lecture29_django_testing</code>).</p>
+
+            <h2>2. Objectives</h2>
+            <ul>
+                <li>To configure a modular Django testing project (<code>lecture29_django_testing</code>) with a <code>students</code> application and SQLite database.</li>
+                <li>To build JSON API views (<code>health_check</code>, <code>student_list</code>, <code>student_detail</code>, <code>external_data_view</code>) with explicit HTTP status codes (<code>200</code>, <code>404</code>, <code>503</code>).</li>
+                <li>To write isolated database test cases using <code>django.test.TestCase</code> and Django's test <code>client</code>.</li>
+                <li>To isolate external HTTP dependencies (<code>requests.get</code>) during testing using <code>unittest.mock.patch</code> inside <code>SimpleTestCase</code>.</li>
+                <li>To apply Python's <code>logging</code> module and Django CLI flags (<code>check</code>, <code>test -v 2</code>, <code>--failfast</code>) for debugging defects.</li>
+            </ul>
+
+            <h2>3. Requirements</h2>
+            <ul>
+                <li><strong>Language</strong>: Python 3</li>
+                <li><strong>Framework &amp; Libraries</strong>: <code>Django&gt;=5.2,&lt;6.0</code>, <code>requests&gt;=2.31</code> (from <code>requirements.txt</code>)</li>
+                <li><strong>Database</strong>: SQLite 3 (<code>db.sqlite3</code>)</li>
+                <li><strong>Tools</strong>: Visual Studio Code, Terminal / CLI, cURL</li>
+            </ul>
+
+            <h2>4. Theory</h2>
+            <ol>
+                <li><strong><code>TestCase</code> vs <code>SimpleTestCase</code></strong>: <code>django.test.TestCase</code> wraps each test in a transaction with a fresh isolated test database for ORM-backed API testing (<code>StudentAPITest</code>), whereas <code>SimpleTestCase</code> skips database creation for fast unit and mocked service tests (<code>ExternalServiceTest</code>).</li>
+                <li><strong>Mocking External APIs (<code>unittest.mock.patch</code>)</strong>: Patching <code>students.utils.requests.get</code> eliminates external network dependency and lets tests simulate both JSON success responses and <code>requests.Timeout</code> exceptions deterministically.</li>
+                <li><strong>Structured Logging &amp; Debugging</strong>: <code>logging.getLogger(__name__)</code> logs request lookups and upstream errors cleanly while focused test runs (<code>--failfast</code>) catch assertion regressions rapidly.</li>
+            </ol>
+
+            <h2>5. Implementation</h2>
+            <p>The experiment artifacts reside in <code>Theory/lecture29/</code>:</p>
+
+            <h3>API Endpoints (<code>lecture29_django_testing/urls.py</code>)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>View Handler</th>
+                        <th>Status Codes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/health/</code></td>
+                        <td><code>views.health_check</code></td>
+                        <td><code>200 OK</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/students/</code></td>
+                        <td><code>views.student_list</code></td>
+                        <td><code>200 OK</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/students/&lt;int:student_id&gt;/</code></td>
+                        <td><code>views.student_detail</code></td>
+                        <td><code>200 OK</code> / <code>404 Not Found</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/external/&lt;int:item_id&gt;/</code></td>
+                        <td><code>views.external_data_view</code></td>
+                        <td><code>200 OK</code> / <code>503 Service Unavailable</code></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>External Service Helper (<code>students/utils.py</code>)</h3>
+<pre><code>def get_external_data(item_id):
+    try:
+        response = requests.get(f"https://example.com/api/items/{item_id}", timeout=5)
+        response.raise_for_status()
+        return {"data": response.json(), "error": None}
+    except requests.Timeout:
+        logger.warning("External service timed out for item_id=%s", item_id)
+        return {"data": None, "error": "External service timed out"}
+    except requests.RequestException as exc:
+        logger.error("External service request failed: %s", exc)
+        return {"data": None, "error": "External service unavailable"}</code></pre>
+
+            <h3>Automated Test Classes (<code>students/tests.py</code>)</h3>
+            <ul>
+                <li><strong><code>StudentAPITest(TestCase)</code></strong>: Tests <code>test_health_endpoint</code>, <code>test_student_list_returns_students</code>, <code>test_student_detail_returns_record</code>, and <code>test_unknown_student_returns_404</code>.</li>
+                <li><strong><code>ExternalServiceTest(SimpleTestCase)</code></strong>: Patches <code>students.utils.requests.get</code> to verify <code>test_timeout_returns_safe_error</code> and <code>test_success_returns_data</code>.</li>
+            </ul>
+
+            <h2>6. Procedure</h2>
+<pre><code>cd Theory/lecture29
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py makemigrations students
+python manage.py migrate
+python manage.py check
+python manage.py test -v 2</code></pre>
+            <p>For the debugging exercise in <code>COMMANDS.md</code>, temporarily change the status code in <code>health_check</code> from <code>200</code> to <code>201</code>, run <code>python manage.py test students.tests.StudentAPITest.test_health_endpoint</code> to inspect the assertion failure, and restore <code>200</code>.</p>
+
+            <h2>7. Expected Results</h2>
+            <ul>
+                <li><code>StudentAPITest</code> verifies status codes (<code>200</code>, <code>404</code>) and JSON payloads using an isolated test database.</li>
+                <li><code>ExternalServiceTest</code> passes offline by mocking <code>requests.get</code> for both normal responses and timeout errors.</li>
+            </ul>
+
+            <h2>8. Learning Outcomes</h2>
+            <ul>
+                <li>Structured Django unit and API tests using <code>TestCase</code> and <code>SimpleTestCase</code>.</li>
+                <li>Isolated external HTTP calls with <code>unittest.mock.patch</code> for deterministic testing.</li>
+                <li>Implemented explicit error handling (<code>404</code>, <code>503</code>) and Python logging in Django views.</li>
+            </ul>
+
+            <h2>9. Conclusion</h2>
+            <p>Theory Experiment 12 demonstrates how automated testing, HTTP mocking, and structured logging establish reliable feedback loops for debugging and maintaining Django APIs.</p>
+
+            <h2>10. Viva Questions</h2>
+            <p><strong>Q1: Why does <code>ExternalServiceTest</code> inherit from <code>SimpleTestCase</code> instead of <code>TestCase</code>?</strong><br>
+            <strong>Ans:</strong> It tests mocked external HTTP calls without querying the database, so <code>SimpleTestCase</code> skips test database setup for faster execution.</p>
+            <p><strong>Q2: Why do we mock <code>students.utils.requests.get</code> in tests?</strong><br>
+            <strong>Ans:</strong> Mocking removes network dependencies, prevents flaky tests, and allows deterministic simulation of timeouts and error payloads.</p>
+            <p><strong>Q3: When do the API views return <code>404</code> vs <code>503</code>?</strong><br>
+            <strong>Ans:</strong> <code>student_detail</code> returns <code>404</code> when a <code>Student</code> record does not exist, while <code>external_data_view</code> returns <code>503</code> when the upstream HTTP helper reports an error or timeout.</p>
+
+            <footer class="report-footer">
+                <p>Backend Development Coursework • B.Tech CSE • UPES Dehradun</p>
+                <a href="../../index.html" class="btn">← Back to Overview</a>
+            </footer>
+        </article>
+    </main>
+
+</body>
+</html>

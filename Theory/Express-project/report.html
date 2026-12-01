@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theory Experiment 13: Containerizing an Express.js Application with Docker | Backend Development</title>
+    <style>
+        :root {
+            --bg: #f5f5f3;
+            --card-bg: #ffffff;
+            --text-main: #111111;
+            --text-muted: #444444;
+            --text-subtle: #777777;
+            --border: #d8d8d4;
+            --accent: #2563eb;
+            --accent-soft: #eef2ff;
+            --code-bg: #1e1e24;
+            --code-text: #f4f4f5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.65;
+            padding-bottom: 60px;
+        }
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(245, 245, 243, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-container {
+            width: min(1000px, 92%);
+            margin: auto;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand { font-size: 18px; font-weight: 800; color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 6px; }
+        .brand span { color: var(--accent); }
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s ease;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text-main);
+        }
+        .btn:hover { background: #111111; color: #ffffff; border-color: #111111; }
+        .btn-primary { background: #111111; color: #ffffff; border-color: #111111; }
+        .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+        .doc-wrapper { width: min(1000px, 92%); margin: 30px auto auto auto; }
+        .breadcrumbs { font-size: 13px; color: var(--text-subtle); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .breadcrumbs a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .breadcrumbs a:hover { text-decoration: underline; }
+        .report-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 48px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        @media (max-width: 650px) { .report-card { padding: 24px; } }
+        .meta-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            padding: 20px;
+            background: var(--accent-soft);
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            margin-bottom: 35px;
+        }
+        .meta-item span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--accent); margin-bottom: 2px; text-transform: uppercase; }
+        .meta-item strong { font-size: 13px; color: var(--text-main); }
+        .report-card h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.25; letter-spacing: -1px; margin-bottom: 20px; color: var(--text-main); }
+        .report-card h2 { font-size: 21px; letter-spacing: -0.5px; margin-top: 36px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); color: var(--text-main); }
+        .report-card h3 { font-size: 17px; margin-top: 24px; margin-bottom: 10px; color: var(--text-main); }
+        .report-card p { margin-bottom: 16px; color: var(--text-muted); font-size: 15px; }
+        .report-card ul, .report-card ol { margin-left: 24px; margin-bottom: 18px; color: var(--text-muted); font-size: 15px; }
+        .report-card li { margin-bottom: 6px; }
+        .report-card strong { color: var(--text-main); }
+        .report-card pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 18px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.55;
+            margin: 16px 0;
+        }
+        .report-card code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+        .report-card p code, .report-card li code {
+            background: #e9e9e6;
+            color: #b91c1c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .report-card img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            margin: 14px 0 24px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: block;
+        }
+        .report-footer {
+            margin-top: 50px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .report-footer p { font-size: 12px; color: var(--text-subtle); margin: 0; }
+        @media print {
+            .top-nav, .breadcrumbs, .report-footer .btn { display: none !important; }
+            body { background: #ffffff; padding: 0; }
+            .doc-wrapper { width: 100%; margin: 0; }
+            .report-card { border: none; box-shadow: none; padding: 0; }
+            .report-card pre { background: #f4f4f5; color: #111111; border: 1px solid #cccccc; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../../index.html" class="brand">
+                AS<span>.</span> Backend
+            </a>
+            <div class="nav-actions">
+                <a href="../../index.html" class="btn">← Back to Coursework</a>
+                <button onclick="window.print()" class="btn">🖨️ Print Report</button>
+                <a href="https://github.com/anujsharma32/Backend-Development/blob/main/Theory/Express-project/report.md" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    View on GitHub ↗
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="doc-wrapper">
+        <nav class="breadcrumbs">
+            <a href="../../index.html">Home</a>
+            <span>/</span>
+            <span>Theory &amp; Projects</span>
+            <span>/</span>
+            <span>Express Docker Practical Report</span>
+        </nav>
+
+        <article class="report-card">
+            <div class="meta-banner">
+                <div class="meta-item">
+                    <span>Student Name</span>
+                    <strong>Anuj Sharma</strong>
+                </div>
+                <div class="meta-item">
+                    <span>SAP ID</span>
+                    <strong>590018258</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Course</span>
+                    <strong>Backend Development</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Institution</span>
+                    <strong>UPES Dehradun</strong>
+                </div>
+            </div>
+
+            <h1>Theory Experiment 13: Containerizing an Express.js Application with Docker</h1>
+
+            <h2>1. Aim</h2>
+            <p>To study and implement Linux containerization for a Node.js and Express.js backend service by pulling an official Ubuntu base image, running an interactive container, configuring the Express API inside the container, and committing the container into a custom Docker image (<code>express-project:v1</code>).</p>
+
+            <h2>2. Objectives</h2>
+            <ul>
+                <li>To pull an official base image (<code>ubuntu:24.04</code>) from Docker Hub.</li>
+                <li>To launch and inspect an interactive background container (<code>express-container</code>) using Docker CLI.</li>
+                <li>To develop and run an Express.js v5 server (<code>app.js</code>) bound to <code>0.0.0.0:3000</code> inside a Docker container.</li>
+                <li>To verify host-to-container port mapping via a web browser at <code>http://localhost:3000</code>.</li>
+                <li>To snapshot the running container into a reusable custom Docker image (<code>express-project:v1</code>) using <code>docker commit</code>.</li>
+            </ul>
+
+            <h2>3. Requirements</h2>
+            <ul>
+                <li><strong>Runtime</strong>: Node.js with Express.js (<code>^5.3.0</code>) and <code>nodemon</code> (<code>^3.1.14</code>)</li>
+                <li><strong>Container Engine</strong>: Docker Desktop / Docker CLI</li>
+                <li><strong>Base Image</strong>: <code>ubuntu:24.04</code></li>
+                <li><strong>Tools</strong>: Terminal / CLI, Web Browser</li>
+            </ul>
+
+            <h2>4. Theory</h2>
+            <ol>
+                <li><strong>Base Images &amp; Docker Hub</strong>: Official images like <code>ubuntu:24.04</code> provide a minimal Linux environment for installing application runtimes.</li>
+                <li><strong>Images vs Containers</strong>: An image is a read-only template, whereas a container (<code>express-container</code>) is a running instance with a writable filesystem layer.</li>
+                <li><strong>Network Binding (<code>0.0.0.0</code>)</strong>: Binding Express to <code>"0.0.0.0"</code> lets Docker port forwarding (<code>-p 3000:3000</code>) route requests from the host machine into the container.</li>
+                <li><strong><code>docker commit</code></strong>: Snapshots the writable container state into a new tagged image (<code>express-project:v1</code>) that can also be exported to a <code>.tar</code> archive.</li>
+            </ol>
+
+            <h2>5. Implementation</h2>
+            <p>The Express server in <code>Theory/Express-project/app.js</code> listens on <code>0.0.0.0:3000</code> and exposes root and JSON endpoints:</p>
+<pre><code>const express = require("express");
+const app = express();
+
+const PORT = 3000;
+
+app.get("/", (req, res) =&gt; {
+    res.send("Hello! Express is running inside Docker.");
+});
+
+app.get("/api/students", (req, res) =&gt; {
+    res.json([
+        { id: 1, name: "Rahul", course: "BCA" },
+        { id: 2, name: "Amit", course: "MCA" }
+    ]);
+});
+
+app.listen(PORT, "0.0.0.0", () =&gt; {
+    console.log(`Server running on port ${PORT}`);
+});</code></pre>
+
+            <h2>6. Procedure</h2>
+<pre><code># 1. Pull the Ubuntu 24.04 base image
+docker pull ubuntu:24.04
+
+# 2. Run an interactive container and inspect running containers
+docker run -dit --name express-container ubuntu:24.04 bash
+docker ps
+
+# 3. Commit the configured container into a custom image
+docker commit express-container express-project:v1
+docker images</code></pre>
+
+            <h2>7. Output and Results</h2>
+            <p>Verified against the recorded terminal and browser screenshots:</p>
+
+            <h3>Pulling Ubuntu 24.04 Image</h3>
+            <img src="Screenshots/Ubuntu_image_pulled.png" alt="Pulling ubuntu:24.04 from Docker Hub">
+
+            <h3>Running Interactive Container</h3>
+            <img src="Screenshots/Ubuntu_container_running.png" alt="express-container running in docker ps">
+
+            <h3>Express Application Running on localhost:3000</h3>
+            <img src="Screenshots/Express_running.png" alt="Browser showing Hello! Express is running inside Docker.">
+
+            <h3>Committing Container to Custom Image</h3>
+            <img src="Screenshots/Custom_image.png" alt="docker commit creating express-project:v1">
+
+            <h2>8. Learning Outcomes</h2>
+            <ul>
+                <li>Understood the lifecycle of Docker images and containers.</li>
+                <li>Practiced pulling official images, starting detached containers, and inspecting container status.</li>
+                <li>Configured Express to listen on <code>0.0.0.0</code> for container port mapping and saved a custom image with <code>docker commit</code>.</li>
+            </ul>
+
+            <h2>9. Conclusion</h2>
+            <p>Theory Experiment 13 demonstrates how an Express.js backend service can be packaged inside an Ubuntu Docker container, verified over localhost port forwarding, and committed into a reusable custom image.</p>
+
+            <h2>10. Viva Questions</h2>
+            <p><strong>Q1: Why is <code>app.listen(PORT, "0.0.0.0")</code> required inside a Docker container?</strong><br>
+            <strong>Ans:</strong> Binding to <code>0.0.0.0</code> exposes the server on all container network interfaces so Docker port forwarding can route host requests into the container.</p>
+            <p><strong>Q2: What does <code>docker commit express-container express-project:v1</code> do?</strong><br>
+            <strong>Ans:</strong> It snapshots the modified container filesystem into a new Docker image tagged <code>express-project:v1</code>.</p>
+            <p><strong>Q3: How does <code>docker commit</code> differ from using a <code>Dockerfile</code>?</strong><br>
+            <strong>Ans:</strong> <code>docker commit</code> captures manual container edits, while a <code>Dockerfile</code> provides reproducible, automated build steps.</p>
+
+            <footer class="report-footer">
+                <p>Backend Development Coursework • B.Tech CSE • UPES Dehradun</p>
+                <a href="../../index.html" class="btn">← Back to Overview</a>
+            </footer>
+        </article>
+    </main>
+
+</body>
+</html>
