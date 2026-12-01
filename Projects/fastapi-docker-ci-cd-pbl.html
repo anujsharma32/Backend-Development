@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PBL Project: FastAPI Docker CI/CD Pipeline | Backend Development</title>
+    <style>
+        :root {
+            --bg: #f5f5f3;
+            --card-bg: #ffffff;
+            --text-main: #111111;
+            --text-muted: #444444;
+            --text-subtle: #777777;
+            --border: #d8d8d4;
+            --accent: #2563eb;
+            --accent-soft: #eef2ff;
+            --code-bg: #1e1e24;
+            --code-text: #f4f4f5;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.65;
+            padding-bottom: 60px;
+        }
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(245, 245, 243, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-container {
+            width: min(1000px, 92%);
+            margin: auto;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand { font-size: 18px; font-weight: 800; color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 6px; }
+        .brand span { color: var(--accent); }
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s ease;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text-main);
+        }
+        .btn:hover { background: #111111; color: #ffffff; border-color: #111111; }
+        .btn-primary { background: #111111; color: #ffffff; border-color: #111111; }
+        .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+        .doc-wrapper { width: min(1000px, 92%); margin: 30px auto auto auto; }
+        .breadcrumbs { font-size: 13px; color: var(--text-subtle); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .breadcrumbs a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .breadcrumbs a:hover { text-decoration: underline; }
+        .report-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 48px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        @media (max-width: 650px) { .report-card { padding: 24px; } }
+        .meta-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            padding: 20px;
+            background: var(--accent-soft);
+            border-left: 4px solid var(--accent);
+            border-radius: 4px;
+            margin-bottom: 35px;
+        }
+        .meta-item span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--accent); margin-bottom: 2px; text-transform: uppercase; }
+        .meta-item strong { font-size: 13px; color: var(--text-main); }
+        .report-card h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.25; letter-spacing: -1px; margin-bottom: 20px; color: var(--text-main); }
+        .report-card h2 { font-size: 21px; letter-spacing: -0.5px; margin-top: 36px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); color: var(--text-main); }
+        .report-card h3 { font-size: 17px; margin-top: 24px; margin-bottom: 10px; color: var(--text-main); }
+        .report-card p { margin-bottom: 16px; color: var(--text-muted); font-size: 15px; }
+        .report-card ul, .report-card ol { margin-left: 24px; margin-bottom: 18px; color: var(--text-muted); font-size: 15px; }
+        .report-card li { margin-bottom: 6px; }
+        .report-card strong { color: var(--text-main); }
+        .report-card table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+        .report-card th, .report-card td { padding: 10px 14px; border: 1px solid var(--border); text-align: left; }
+        .report-card th { background: #f8f8f6; font-weight: 700; color: var(--text-main); }
+        .report-card tr:nth-child(even) { background: #fafaf8; }
+        .report-card pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 18px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.55;
+            margin: 16px 0;
+        }
+        .report-card code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+        .report-card p code, .report-card li code, .report-card td code {
+            background: #e9e9e6;
+            color: #b91c1c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .report-footer {
+            margin-top: 50px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .report-footer p { font-size: 12px; color: var(--text-subtle); margin: 0; }
+        @media print {
+            .top-nav, .breadcrumbs, .report-footer .btn { display: none !important; }
+            body { background: #ffffff; padding: 0; }
+            .doc-wrapper { width: 100%; margin: 0; }
+            .report-card { border: none; box-shadow: none; padding: 0; }
+            .report-card pre { background: #f4f4f5; color: #111111; border: 1px solid #cccccc; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="brand">
+                AS<span>.</span> Backend
+            </a>
+            <div class="nav-actions">
+                <a href="../index.html" class="btn">← Back to Coursework</a>
+                <button onclick="window.print()" class="btn">🖨️ Print Report</button>
+                <a href="https://github.com/anujsharma32/FastAPI-Docker-CI-CD-PBL/blob/main/report.md" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    View on GitHub ↗
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="doc-wrapper">
+        <nav class="breadcrumbs">
+            <a href="../index.html">Home</a>
+            <span>/</span>
+            <a href="../index.html#project">Project</a>
+            <span>/</span>
+            <span>FastAPI Docker CI/CD PBL Report</span>
+        </nav>
+
+        <article class="report-card">
+            <div class="meta-banner">
+                <div class="meta-item">
+                    <span>Student Name</span>
+                    <strong>Anuj Sharma</strong>
+                </div>
+                <div class="meta-item">
+                    <span>SAP ID</span>
+                    <strong>590018258</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Course</span>
+                    <strong>Backend Development</strong>
+                </div>
+                <div class="meta-item">
+                    <span>Institution</span>
+                    <strong>UPES Dehradun</strong>
+                </div>
+            </div>
+
+            <h1>PBL Project Report: FastAPI Student Management API with Docker &amp; GitHub Actions CI/CD</h1>
+
+            <h2>1. Aim</h2>
+            <p>To design, containerize, test, and automate the build-and-delivery pipeline of a Python <strong>FastAPI</strong> microservice (<code>Student Management API</code>) using <strong>Docker</strong>, <strong>Docker Compose</strong>, automated HTTP integration testing (<code>automationTesting.py</code>), and a <strong>GitHub Actions</strong> CI/CD workflow pushing versioned images to Docker Hub.</p>
+
+            <h2>2. Objectives</h2>
+            <ul>
+                <li>To build a structured FastAPI REST service (<code>main.py</code>) with HTTP request-latency logging middleware and proper <code>404</code> error handling.</li>
+                <li>To write an automated Python test runner (<code>automationTesting.py</code>) validating all API routes and expected HTTP status codes.</li>
+                <li>To containerize the FastAPI application with a lightweight <code>python:3.12-slim</code> <code>Dockerfile</code> and orchestrate local execution via <code>docker-compose.yml</code>.</li>
+                <li>To configure a GitHub Actions workflow (<code>.github/workflows/docker-ci.yml</code>) that starts the service, verifies health readiness, executes automated tests on every push and pull request to <code>main</code>, and builds/pushes tagged Docker images (<code>latest</code>, <code>v1.0</code>) to Docker Hub on <code>main</code> pushes.</li>
+            </ul>
+
+            <h2>3. Requirements</h2>
+            <ul>
+                <li><strong>Language</strong>: Python 3.12</li>
+                <li><strong>Framework &amp; Libraries</strong>: <code>fastapi</code>, <code>uvicorn</code>, <code>requests</code> (defined in <code>requirements.txt</code>)</li>
+                <li><strong>Containerization</strong>: Docker, Docker Compose</li>
+                <li><strong>CI/CD</strong>: GitHub Actions (<code>actions/checkout@v4</code>, <code>actions/setup-python@v5</code>) &amp; Docker Hub (<code>DOCKERUSERNAME</code>, <code>DOCKERTOKEN</code> secrets)</li>
+                <li><strong>Repository</strong>: <a href="https://github.com/anujsharma32/FastAPI-Docker-CI-CD-PBL" target="_blank" rel="noopener noreferrer">github.com/anujsharma32/FastAPI-Docker-CI-CD-PBL</a></li>
+            </ul>
+
+            <h2>4. Architecture &amp; Theory</h2>
+            <ol>
+                <li><strong>Observability via HTTP Middleware</strong>: FastAPI's <code>@app.middleware("http")</code> wraps incoming requests, measures latency with <code>time.perf_counter()</code>, and logs <code>method</code>, <code>path</code>, <code>status</code>, and <code>duration_ms</code>.</li>
+                <li><strong>Automated Integration Smoke Testing</strong>: <code>automationTesting.py</code> validates HTTP responses (<code>200</code> and <code>404</code>) against a running Uvicorn server and exits with status <code>1</code> on failure to gate CI builds.</li>
+                <li><strong>Containerization &amp; Compose</strong>: <code>Dockerfile</code> uses <code>python:3.12-slim</code> with layer-cached dependency installation, while <code>docker-compose.yml</code> exposes port <code>8000:8000</code> with <code>restart: unless-stopped</code>.</li>
+                <li><strong>GitHub Actions CI/CD</strong>: Every push or PR to <code>main</code> starts Uvicorn, polls <code>/health</code>, runs <code>automationTesting.py</code>, and on direct <code>main</code> pushes logs in to Docker Hub to build and push <code>:latest</code> and <code>:v1.0</code>.</li>
+            </ol>
+
+            <h2>5. Implementation</h2>
+
+            <h3>API Endpoints (<code>main.py</code>)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Description</th>
+                        <th>Status Codes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/</code></td>
+                        <td>API metadata (<code>application</code>, <code>framework</code>, <code>status</code>)</td>
+                        <td><code>200 OK</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/health</code></td>
+                        <td>Health check returning <code>{"status": "healthy"}</code></td>
+                        <td><code>200 OK</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/students</code></td>
+                        <td>Returns all 3 students (Aarav, Diya, Rahul)</td>
+                        <td><code>200 OK</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/students/{student_id}</code></td>
+                        <td>Returns student by ID or raises HTTP 404</td>
+                        <td><code>200 OK</code> / <code>404 Not Found</code></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Request Logging Middleware (<code>main.py</code>)</h3>
+<pre><code>@app.middleware("http")
+async def logging_middleware(request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration = (time.perf_counter() - start) * 1000
+    logger.info(
+        "method=%s path=%s status=%s duration_ms=%.2f",
+        request.method,
+        request.url.path,
+        response.status_code,
+        duration
+    )
+    return response</code></pre>
+
+            <h3>Dockerfile &amp; Docker Compose</h3>
+<pre><code>FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+
+<pre><code>services:
+  student-api:
+    build: .
+    container_name: student-api
+    ports:
+      - "8000:8000"
+    restart: unless-stopped</code></pre>
+
+            <h3>GitHub Actions Pipeline (<code>.github/workflows/docker-ci.yml</code>)</h3>
+            <ul>
+                <li><strong>Trigger</strong>: <code>push</code> and <code>pull_request</code> on branch <code>main</code>.</li>
+                <li><strong>Test Stage</strong>: Sets up Python <code>3.12</code>, installs <code>requirements.txt</code>, launches <code>uvicorn main:app</code> in background, polls <code>http://127.0.0.1:8000/health</code>, and executes <code>python automationTesting.py</code> (5 route checks).</li>
+                <li><strong>Release Stage</strong>: On <code>push</code> to <code>refs/heads/main</code>, authenticates to Docker Hub using <code>DOCKERUSERNAME</code> and <code>DOCKERTOKEN</code> secrets and builds/pushes <code>student-api:latest</code> and <code>student-api:v1.0</code>.</li>
+            </ul>
+
+            <h2>6. Procedure</h2>
+<pre><code># Run locally and execute automated tests
+pip install -r requirements.txt
+uvicorn main:app --reload
+python automationTesting.py
+
+# Or run via Docker Compose
+docker compose up --build -d
+curl http://localhost:8000/health</code></pre>
+
+            <h2>7. Expected Results</h2>
+            <ul>
+                <li><code>automationTesting.py</code> verifies all 5 routes (<code>/</code>, <code>/health</code>, <code>/students</code>, <code>/students/1</code>, and <code>/students/999</code> → <code>404</code>) and prints <code>ALL TESTS PASSED</code>.</li>
+                <li>Middleware logs structured timing entries for every request.</li>
+                <li>Pushes to <code>main</code> run the CI checks and publish versioned Docker images to Docker Hub.</li>
+            </ul>
+
+            <h2>8. Learning Outcomes</h2>
+            <ul>
+                <li>Built an observable FastAPI service using custom HTTP middleware and structured Python logging.</li>
+                <li>Implemented automated HTTP route tests with CI-compatible exit codes.</li>
+                <li>Packaged and orchestrated a containerized backend service using Docker and Docker Compose.</li>
+                <li>Configured an end-to-end GitHub Actions CI/CD pipeline for automated testing and Docker Hub publishing.</li>
+            </ul>
+
+            <h2>9. Conclusion</h2>
+            <p>The FastAPI Docker CI/CD PBL project integrates backend API design, telemetry middleware, automated testing, Docker containerization, and GitHub Actions continuous delivery into a unified workflow.</p>
+
+            <h2>10. Viva Questions</h2>
+            <p><strong>Q1: Why does <code>docker-ci.yml</code> poll <code>/health</code> before running <code>automationTesting.py</code>?</strong><br>
+            <strong>Ans:</strong> Because <code>uvicorn</code> starts asynchronously in the background; polling <code>/health</code> ensures the server is accepting requests before tests run.</p>
+            <p><strong>Q2: Why are Docker login, build, and push restricted to <code>push</code> events on <code>main</code>?</strong><br>
+            <strong>Ans:</strong> Pull requests still execute automated tests, while Docker Hub secrets and image publishing are restricted safely to merged/pushed code on <code>main</code>.</p>
+            <p><strong>Q3: How does <code>automationTesting.py</code> stop a broken Docker image from being pushed?</strong><br>
+            <strong>Ans:</strong> When any route check fails, it exits with <code>sys.exit(1)</code>, failing the test step and halting the pipeline before the Docker build/push steps run.</p>
+
+            <footer class="report-footer">
+                <p>Backend Development Coursework • B.Tech CSE • UPES Dehradun</p>
+                <a href="../index.html" class="btn">← Back to Overview</a>
+            </footer>
+        </article>
+    </main>
+
+</body>
+</html>
