@@ -60,6 +60,7 @@
 | **13** | **Express Docker Practical** | Containerizing an Express.js v5 server on Ubuntu 24.04 and committing custom Docker images | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/Express-project/report.html) | [report.md](Theory/Express-project/report.md) | [Project](Theory/Express-project/) |
 | **14** | **Lecture 37** | Deployment environments (Local, Staging, Production, Cloud, VPS) and release workflow | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/Lecture37/report.html) | [report.md](Theory/Lecture37/report.md) | [Live Output](https://anujsharma32.github.io/Backend-Development/Theory/Lecture37/) |
 | **15** | **Lecture 39** | Dockerizing Express.js (`node:22-alpine`) and FastAPI (`python:3.12-slim`) Student APIs | [HTML Report](https://anujsharma32.github.io/Backend-Development/Theory/Lecture39/report.html) | [report.md](Theory/Lecture39/report.md) | [Project](Theory/Lecture39/) |
+| **16** | **FastAPI Docker CI/CD (PBL)** | FastAPI Student API with logging middleware, automated testing, Docker Compose, and GitHub Actions CI/CD | [Report (GitHub)](https://github.com/anujsharma32/FastAPI-Docker-CI-CD-PBL/blob/main/report.md) | [report.md](https://github.com/anujsharma32/FastAPI-Docker-CI-CD-PBL/blob/main/report.md) | [GitHub Repo](https://github.com/anujsharma32/FastAPI-Docker-CI-CD-PBL) |
 
 ---
 
@@ -69,4 +70,4 @@
 - **Node.js Ecosystem**: Node.js, Express.js, express-session, Mongoose, MongoDB Native Driver
 - **Python Ecosystem**: Python 3, FastAPI, Pydantic, Flask, Django, SQLAlchemy, Uvicorn
 - **Databases**: MongoDB, PostgreSQL, SQLite3
-- **Containers & Development Tools**: Docker, Visual Studio Code, Git, GitHub Pages, Postman, Terminal / Bash
+- **Containers, CI/CD & Tools**: Docker, Docker Compose, GitHub Actions, Visual Studio Code, Git, GitHub Pages, Postman, Terminal / Bash
