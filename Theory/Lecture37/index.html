@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Environments</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            margin-bottom: 12px;
+            color: #2563eb;
+        }
+
+        .card p {
+            line-height: 1.6;
+        }
+
+        .status {
+            margin-top: 15px;
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 13px;
+        }
+
+        .workflow {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .workflow ol {
+            margin-left: 25px;
+            line-height: 2;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #0f172a;
+            color: white;
+            margin-top: 30px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 20px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #output {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #16a34a;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Deployment Environments</h1>
+        <p>Understanding the environments used in software development and deployment</p>
+    </header>
+
+    <div class="container">
+
+        <h2 class="section-title">Types of Deployment Environments</h2>
+
+        <div class="grid">
+
+            <div class="card">
+                <h2>Local Environment</h2>
+                <p>Used by developers to write, execute, debug and test applications on their own computers.</p>
+                <span class="status">Development</span>
+            </div>
+
+            <div class="card">
+                <h2>Staging Environment</h2>
+                <p>A testing environment that closely resembles production and is used before releasing an application.</p>
+                <span class="status">Pre-release Testing</span>
+            </div>
+
+            <div class="card">
+                <h2>Production Environment</h2>
+                <p>The live environment where the application is deployed and accessed by real users.</p>
+                <span class="status">Live Application</span>
+            </div>
+
+            <div class="card">
+                <h2>Cloud Environment</h2>
+                <p>Provides computing resources, storage and services through cloud platforms such as AWS and Azure.</p>
+                <span class="status">Cloud Computing</span>
+            </div>
+
+            <div class="card">
+                <h2>VPS Environment</h2>
+                <p>A Virtual Private Server provides dedicated virtual resources and greater control over deployment.</p>
+                <span class="status">Virtual Server</span>
+            </div>
+
+        </div>
+
+        <div class="workflow">
+
+            <h2>Deployment Workflow</h2>
+
+            <ol>
+                <li>Develop the application in the local environment.</li>
+                <li>Test the application for errors and bugs.</li>
+                <li>Deploy it to the staging environment.</li>
+                <li>Perform final testing and verification.</li>
+                <li>Release the application to production.</li>
+                <li>Monitor the application after deployment.</li>
+            </ol>
+
+            <button onclick="showMessage()">Check Deployment Status</button>
+
+            <p id="output"></p>
+
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Backend Development | Lecture 37 | Deployment Environments</p>
+    </footer>
+
+    <script>
+        function showMessage() {
+            document.getElementById("output").innerHTML =
+                "Application deployment workflow successfully verified!";
+        }
+    </script>
+
+</body>
+</html>
